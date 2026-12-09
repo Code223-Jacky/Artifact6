@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>THE INVISIBLE WORKER: An Image Processing Simulation</title>
+<meta name="claude:search" content="An interactive web artwork about hidden image-labeling labor. The visitor draws bounding boxes on a fictional street scene, watches the image copy and degrade, then sees an AI automation screen claim no humans were involved before their own records are revealed. Inspired by Hito Steyerl, Mechanical Kurds and In Defense of the Poor Image. Cold dark green-on-black workstation look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0a0c0b;--pn:#111513;--g:#86b592;--gd:#3f5d49;--r:#c8453a;--ln:#27332b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--g);font:12px/1.5 "SF Mono",Menlo,Consolas,"Liberation Mono",monospace;min-height:100vh}
+button{font:inherit;color:var(--g);background:transparent;border:1px solid var(--gd);padding:7px 12px;cursor:pointer;letter-spacing:.04em}
+button:hover,button:focus-visible{border-color:var(--g);background:#16201a;outline:none}
+button:focus-visible{outline:1px solid var(--g);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ln);padding:10px 14px}
+header b{font-weight:600;letter-spacing:.14em}
+header span{color:var(--gd)}
+.nav span.on{color:var(--g)}
+main{max-width:980px;margin:0 auto;padding:14px}
+.stage{display:none}.stage.on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:4px 22px;border:1px solid var(--ln);padding:6px 10px;margin-bottom:10px}
+.bar i{font-style:normal;color:var(--gd)}
+.task{border:1px solid var(--ln);padding:8px 10px;margin-bottom:10px;min-height:3.4em}
+.task .w{color:var(--r)}
+.frame{position:relative;border:1px solid var(--gd);background:#000;line-height:0}
+svg#sc{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+rect.d{fill:rgba(134,181,146,.08);stroke:var(--g);stroke-width:1.5;stroke-dasharray:5 3}
+rect.ok{fill:rgba(134,181,146,.14);stroke:var(--g);stroke-width:1.5}
+#ch{display:none;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+#ch.on{display:flex}
+.log{margin-top:10px;color:var(--gd)}
+.log div{color:var(--g)}
+#field{position:relative;height:min(58vh,460px);border:1px solid var(--gd);overflow:hidden;background:#050606}
+.cp{position:absolute;line-height:0;transition:left .7s cubic-bezier(.2,.7,.2,1),top .7s cubic-bezier(.2,.7,.2,1),opacity .4s;border:1px solid var(--gd);background:#000}
+.cp canvas{width:100%;height:auto;image-rendering:pixelated;filter:contrast(1.15) saturate(.7)}
+.cp em{position:absolute;left:0;bottom:-15px;font:9px/1 monospace;color:var(--gd);font-style:normal;white-space:nowrap}
+.note{margin-top:10px;min-height:1.5em;color:var(--gd)}
+#promo{display:none;position:fixed;inset:0;z-index:20;overflow:auto;background:#f3f3f1;color:#111;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;opacity:0;transition:opacity .5s,background .9s,color .9s;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#promo.in{opacity:1}
+.pw{position:relative;max-width:900px;margin:0 auto;padding:9vh 22px 60px}
+.brand{font-weight:600;letter-spacing:.02em;margin-bottom:8vh}
+#promo h1{font-size:clamp(34px,8vw,84px);line-height:1;margin:0 0 .3em;letter-spacing:-.03em;font-weight:700;transition:opacity 1.6s,filter 1.6s}
+#promo h2{font-size:clamp(16px,3.2vw,28px);font-weight:500;margin:0 0 2em;transition:opacity 1.6s,filter 1.6s}
+.pstat{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:2em;color:#555}
+#vb{background:#111;color:#f3f3f1;border:0;padding:14px 22px;font:600 14px system-ui,sans-serif;letter-spacing:.04em}
+#vb:hover,#vb:focus-visible{background:#333}
+#ghost{position:absolute;left:22px;right:22px;top:calc(9vh + 90px);font:11px/1.7 monospace;color:#111;opacity:.045;pointer-events:none;overflow:hidden;word-break:break-all}
+#ghost div{margin-bottom:6px}
+#promo.rev{background:#0a0c0b;color:var(--g)}
+#promo.rev h1,#promo.rev h2{opacity:.1;filter:blur(3px)}
+#promo.rev .brand,#promo.rev .pstat{opacity:.25}
+#promo.rev #vb{display:none}
+#promo.rev #ghost{position:static;opacity:1;pointer-events:auto;color:var(--g);margin:0 0 28px;display:block}
+#promo.rev .pw{padding-top:6vh}
+#promo.rev #ghost div{opacity:0;border-left:2px solid var(--gd);padding-left:10px;transition:opacity .35s}
+#promo.rev #ghost div.sh{opacity:1}
+#end{display:none;font-family:"SF Mono",Menlo,Consolas,monospace}
+#end.on{display:block}
+#end h3{font-size:clamp(22px,5vw,44px);line-height:1.1;margin:0 0 18px;color:#d7ecdc;letter-spacing:-.01em}
+#end p{max-width:62ch;font-size:13px;margin:0 0 12px}
+#end a{color:#d7ecdc}
+#end .b{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.flash{animation:fl .25s 2}
+@keyframes fl{50%{background:#2a1210}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:560px){main{padding:10px}.pstat{gap:12px}}
+</style>
+</head>
+<body>
+<header>
+<b>THE INVISIBLE WORKER <span>An Image Processing Simulation</span></b>
+<div class="nav"><span id="n1" class="on">ANNOTATE</span> / <span id="n2">CIRCULATE</span> / <span id="n3">AUTOMATE</span></div>
+</header>
+<main>
+<section id="s1" class="stage on" aria-label="Stage 1, annotate">
+<div class="bar"><div><i>TASKS COMPLETED</i> <span id="tc">0/4</span></div><div><i>WORKER ID:</i> UNKNOWN</div><div><i>DATA DESTINATION:</i> UNDISCLOSED</div></div>
+<div class="task" id="task" aria-live="polite"></div>
+<div class="frame"><svg id="sc" viewBox="0 0 640 400" role="img" aria-label="A generated street scene with a building, a streetlight, a car and a tree. Drag to draw boxes."></svg></div>
+<div id="ch"><span>LABEL THIS BOX:</span></div>
+<div class="log" id="log">SUBMITTED:</div>
+</section>
+<section id="s2" class="stage" aria-label="Stage 2, circulate">
+<div class="bar"><div><i>RESOLUTION</i> <span id="rs">640x400</span></div><div><i>COPIES</i> <span id="cc">1</span></div><div><i>DISTRIBUTION</i> <span id="ds">LOCAL</span></div><div><i>VALUE</i> <span id="vl">ARCHIVAL</span></div></div>
+<div id="field"></div>
+<div class="note" id="n2t">PROCESSING SUBMITTED ANNOTATIONS...</div>
+</section>
+</main>
+<div id="promo" aria-live="polite">
+<div class="pw">
+<div class="brand">LUMEN VISION</div>
+<h1>AI AUTOMATION COMPLETE.</h1>
+<h2>NO HUMAN INTERVENTION REQUIRED.</h2>
+<div class="pstat"><span>4 of 4 tasks processed autonomously</span><span>0 workers involved</span><span>Accuracy 100%</span></div>
+<button id="vb">VIEW PRODUCTION HISTORY</button>
+<div id="ghost"></div>
+<div id="end">
+<h3>THE MACHINE DID NOT WORK ALONE.</h3>
+<p>Hito Steyerl’s <i>Mechanical Kurds</i> (2025) explores hidden image-labeling labor performed by Kurdish-Syrian refugees and its relationship to AI systems and military technologies.</p>
+<p>This simulation uses fictional images and invented tasks. It does not recreate the experiences of specific refugees or claim to represent their working conditions. Nothing you did here was collected or sent anywhere.</p>
+<p>Credits: <a href="https://www.hitosteyerl.net/works/mechanical-kurds/" target="_blank" rel="noopener">Mechanical Kurds</a> by Hito Steyerl. <a href="https://www.e-flux.com/journal/10/61362/in-defense-of-the-poor-image/" target="_blank" rel="noopener">In Defense of the Poor Image</a>, e-flux journal.</p>
+<div class="b"><button id="rb">RESTART</button></div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var SCENE='<rect width="640" height="400" fill="#18201b"/><rect y="320" width="640" height="80" fill="#101411"/><path d="M0 362H640" stroke="#33443a" stroke-dasharray="26 18" stroke-width="3"/>'+
+'<g stroke="#6f9c7c" stroke-width="2" fill="#1d2822"><rect x="40" y="70" width="170" height="250"/><rect x="40" y="70" width="170" height="14" fill="#2a3a30"/></g>'+
+(function(){var s='';for(var r=0;r<6;r++)for(var c=0;c<4;c++)s+='<rect x="'+(56+c*38)+'" y="'+(98+r*36)+'" width="24" height="22" fill="'+((r*3+c)%5==0?'#b9d8a8':'#0e1511')+'" stroke="#49675a"/>';return s})()+
+'<rect x="110" y="288" width="30" height="32" fill="#0e1511" stroke="#49675a"/>'+
+'<g stroke="#8db39a" stroke-width="2" fill="#26332b"><rect x="261" y="112" width="7" height="208"/><path d="M264 114H300" fill="none" stroke-width="5"/><rect x="294" y="108" width="24" height="9" fill="#d4e8b0"/><rect x="252" y="312" width="25" height="8"/></g>'+
+'<path d="M296 117L318 117L330 150H284Z" fill="#d4e8b0" opacity=".12"/>'+
+'<g stroke="#8db39a" stroke-width="2"><path d="M312 302V274Q312 262 328 260L350 258L368 240H430L452 258L470 262Q474 266 474 280V302Z" fill="#2c3b32"/><path d="M356 258L372 244H398V258Z M404 244H428L444 258H404Z" fill="#9cc4ad" opacity=".55"/><circle cx="348" cy="304" r="17" fill="#0b0e0c"/><circle cx="440" cy="304" r="17" fill="#0b0e0c"/><circle cx="348" cy="304" r="6" fill="#59786a"/><circle cx="440" cy="304" r="6" fill="#59786a"/></g>'+
+'<g stroke="#6f9c7c" stroke-width="2"><rect x="548" y="240" width="14" height="80" fill="#3a3326"/><circle cx="555" cy="205" r="52" fill="#254030"/><circle cx="525" cy="228" r="30" fill="#2b4a37"/><circle cx="585" cy="226" r="30" fill="#2b4a37"/></g>'+
+'<g fill="#fff" opacity=".05"><rect x="130" y="60" width="8" height="8"/><rect x="420" y="190" width="16" height="8"/><rect x="580" y="300" width="8" height="16"/><rect x="236" y="340" width="24" height="8"/></g>';
+var T=[{l:'CAR',b:[305,238,172,84],p:'TASK 1/4: Draw a box around the car, then select CAR.'},
+{l:'BUILDING',b:[40,70,170,250],p:'TASK 2/4: Box the building, then select BUILDING.'},
+{l:'TREE',b:[497,150,115,172],p:'TASK 3/4: Box the tree, then select TREE.'},
+{l:'STREETLIGHT',b:[250,106,72,214],p:'TASK 4/4: Box the streetlight, then select STREETLIGHT.'}];
+var LB=['CAR','BUILDING','TREE','STREETLIGHT','SIGN'];
+var sc=$('#sc'),ch=$('#ch'),task=$('#task'),rec,cur,drag,draft,pend,t0,ann,tmr;
+sc.innerHTML=SCENE+'<g id="ann"></g>';ann=sc.querySelector('#ann');
+LB.forEach(function(l){var b=document.createElement('button');b.textContent=l;b.onclick=function(){pick(l)};ch.appendChild(b)});
+function show(n){['s1','s2'].forEach(function(id,i){$('#'+id).classList.toggle('on',i+1==n)});for(var i=1;i<4;i++)$('#n'+i).classList.toggle('on',i==n)}
+function init(){clearTimeout(tmr);clearInterval(tmr);rec=[];cur=0;drag=pend=draft=null;t0=Date.now();ann.innerHTML='';ch.classList.remove('on');
+$('#tc').textContent='0/4';$('#log').innerHTML='SUBMITTED:';var p=$('#promo');p.className='';p.style.display='none';$('#end').classList.remove('on');$('#ghost').innerHTML='';
+$('#field').innerHTML='';show(1);task.textContent=T[0].p;window.scrollTo(0,0)}
+function pt(e){var p=sc.createSVGPoint();p.x=e.clientX;p.y=e.clientY;var q=p.matrixTransform(sc.getScreenCTM().inverse());return{x:Math.max(0,Math.min(640,q.x)),y:Math.max(0,Math.min(400,q.y))}}
+function clearDraft(){if(draft){draft.remove();draft=null}pend=null;ch.classList.remove('on')}
+sc.addEventListener('pointerdown',function(e){if(cur>=T.length)return;e.preventDefault();clearDraft();var p=pt(e);drag={x:p.x,y:p.y};
+draft=document.createElementNS('http://www.w3.org/2000/svg','rect');draft.setAttribute('class','d');ann.appendChild(draft);sc.setPointerCapture(e.pointerId)});
+function bx(a,b){return[Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(a.x-b.x),Math.abs(a.y-b.y)]}
+sc.addEventListener('pointermove',function(e){if(!drag)return;var b=bx(drag,pt(e));draft.setAttribute('x',b[0]);draft.setAttribute('y',b[1]);draft.setAttribute('width',b[2]);draft.setAttribute('height',b[3])});
+function end(e){if(!drag)return;var b=bx(drag,pt(e));drag=null;if(b[2]<16||b[3]<16){clearDraft();return}pend=b;ch.classList.add('on')}
+sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',function(){drag=null;clearDraft()});
+function fit(a,t){var x=Math.max(0,Math.min(a[0]+a[2],t[0]+t[2])-Math.max(a[0],t[0])),y=Math.max(0,Math.min(a[1]+a[3],t[1]+t[3])-Math.max(a[1],t[1])),i=x*y;return i/(t[2]*t[3])>=.6&&i/(a[2]*a[3])>=.3}
+function pad(n,w){n=String(n);while(n.length<w)n='0'+n;return n}
+function pick(l){if(!pend)return;var t=T[cur];
+if(l===t.l&&fit(pend,t.b)){draft.setAttribute('class','ok');var tx=document.createElementNS('http://www.w3.org/2000/svg','text');tx.setAttribute('x',pend[0]+3);tx.setAttribute('y',Math.max(11,pend[1]-4));tx.setAttribute('fill','#86b592');tx.setAttribute('font-size','11');tx.setAttribute('font-family','monospace');tx.textContent='✓ '+l;ann.appendChild(tx);
+var d=new Date();rec.push({n:cur+1,l:l,b:pend.map(Math.round),t:d.toTimeString().slice(0,8),s:((Date.now()-t0)/1000).toFixed(1)});
+$('#log').insertAdjacentHTML('beforeend','<div>REC-'+pad(cur+1,4)+' '+l+' ACCEPTED</div>');
+cur++;$('#tc').textContent=cur+'/4';draft=null;pend=null;ch.classList.remove('on');
+if(cur<T.length)task.textContent=T[cur].p;else{task.textContent='ALL TASKS ACCEPTED. SUBMITTING...';tmr=setTimeout(go2,RM?200:900)}}
+else{var m=l!==t.l?'LABEL MISMATCH':'BOX DOES NOT MATCH OBJECT';task.innerHTML='<span class="w">REJECTED: '+m+'.</span> '+t.p;clearDraft();if(!RM){task.classList.remove('flash');void task.offsetWidth;task.classList.add('flash')}}}
+function go2(){show(2);var f=$('#field'),N=14,i=0,vals=['ARCHIVAL','TRAINING DATA','MARKETING ASSET','THUMBNAIL','UNDEFINED'],dist=['LOCAL','MIRRORED','SCRAPED','RESOLD','UNTRACEABLE'];
+var img=new Image(),ready=false;img.onload=function(){ready=true};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">'+SCENE+'</svg>');
+var o=document.createElement('div');o.className='cp';o.style.cssText='left:calc(50% - 90px);top:calc(50% - 56px);width:180px;z-index:2';o.innerHTML='<svg viewBox="0 0 640 400" style="width:100%;height:auto;display:block">'+SCENE+'</svg><em>ORIGINAL 640x400</em>';f.appendChild(o);
+var notes=['RESOLUTION DECREASES. VALUE DOES NOT.','EACH COPY IS A NEW OBJECT WITH A NEW USE.','ORIGIN FIELD: EMPTY.'];
+function spawn(){var w=Math.max(12,Math.round(320*Math.pow(.8,i+1))),h=Math.round(w*.625),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.imageSmoothingEnabled=false;
+if(ready)x.drawImage(img,0,0,w,h);else{x.fillStyle='#223';x.fillRect(0,0,w,h)}
+for(var k=0;k<i*3+2;k++){x.fillStyle='rgba('+(60+Math.random()*80|0)+','+(90+Math.random()*90|0)+','+(70+Math.random()*60|0)+',.28)';x.fillRect(Math.random()*w|0,Math.random()*h|0,2+(Math.random()*3|0),2+(Math.random()*3|0))}
+var d=document.createElement('div'),dw=Math.max(60,150-i*6);d.className='cp';d.style.cssText='left:calc(50% - '+dw/2+'px);top:calc(50% - '+dw*.31+'px);width:'+dw+'px;opacity:0';d.appendChild(c);var em=document.createElement('em');em.textContent='v'+pad(i+1,2)+' '+w+'x'+h;d.appendChild(em);f.appendChild(d);
+var fw=f.clientWidth-dw-10,fh=f.clientHeight-dw*.62-24,gx=i%5,gy=Math.floor(i/5);
+var tx=Math.max(4,Math.min(fw,(gx+.1+Math.random()*.7)*fw/5)),ty=Math.max(4,Math.min(fh,(gy+.1+Math.random()*.7)*fh/3));
+requestAnimationFrame(function(){requestAnimationFrame(function(){d.style.opacity=1;d.style.left=tx+'px';d.style.top=ty+'px'})});
+$('#rs').textContent=w+'x'+h;$('#cc').textContent=i+2;$('#ds').textContent=dist[Math.min(4,Math.floor(i/3))]+' ('+(i+1)*7+' NODES)';$('#vl').textContent=vals[Math.min(4,Math.floor(i/3))];
+if(i%5==2)$('#n2t').textContent=notes[Math.floor(i/5)];
+i++;if(i>=N){clearInterval(tmr);tmr=setTimeout(go3,RM?600:1800)}}
+tmr=setInterval(spawn,RM?60:280)}
+function go3(){var p=$('#promo'),g=$('#ghost');g.innerHTML=rec.map(row).join('');p.style.display='block';void p.offsetWidth;p.classList.add('in');$('#vb').focus()}
+function row(r){return'<div>REC-'+pad(r.n,4)+' | '+r.t+' | TASK '+r.n+': ANNOTATE '+r.l+' | BOX ['+r.b.join(',')+'] | +'+r.s+'s | WORKER: UNKNOWN | CREDITED TO: "AI"</div>'}
+$('#vb').onclick=function(){var p=$('#promo');p.classList.add('rev');var rows=$('#ghost').children,k=0;
+function nx(){if(k<rows.length){rows[k++].classList.add('sh');setTimeout(nx,RM?50:600)}else setTimeout(function(){$('#end').classList.add('on');$('#rb').focus()},RM?50:900)}
+setTimeout(nx,RM?50:500)};
+$('#rb').onclick=init;
+init();
+})();
+</script>
+</body>
+</html>
